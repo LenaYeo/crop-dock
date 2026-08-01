@@ -9,6 +9,7 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./db/init-langfuse-db.sh:/docker-entrypoint-initdb.d/init-langfuse-db.sh
 
   api:
     build: ./api
@@ -21,6 +22,18 @@ services:
       - db
     volumes:
       - ./api:/app
+
+  langfuse:
+    image: langfuse/langfuse:2
+    ports:
+      - "3001:3000"
+    environment:
+      DATABASE_URL: postgresql://crop:crop@db:5432/langfusedb
+      NEXTAUTH_SECRET: langfuse-secret
+      NEXTAUTH_URL: http://localhost:3001
+      SALT: langfuse-salt
+    depends_on:
+      - db
 
 volumes:
   pgdata:

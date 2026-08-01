@@ -10,3 +10,5 @@ pydantic-settings==2.*
 httpx==0.28.*
 pytest==8.*
 pytest-asyncio==0.25.*
+langfuse==2.*
+sse-starlette==2.*
