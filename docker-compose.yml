@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: crop
+      POSTGRES_PASSWORD: crop
+      POSTGRES_DB: cropdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: ./api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://crop:crop@db:5432/cropdb
+      JWT_SECRET: dev-secret-key
+    depends_on:
+      - db
+    volumes:
+      - ./api:/app
+
+volumes:
+  pgdata:
