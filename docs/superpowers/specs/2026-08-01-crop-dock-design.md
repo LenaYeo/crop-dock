@@ -21,6 +21,7 @@
 | Backend | FastAPI (Python 3.11+, async) |
 | Database | PostgreSQL + pgvector |
 | LLM | Provider 교체 가능 구조 (로컬 LLM 테스트, Claude/OpenAI API 연동) |
+| Observability | Langfuse (셀프호스팅, LLM 트레이싱/비용 추적/프롬프트 관리) |
 | 외부 API | 농진청 농약등록정보 OpenAPI (https://psis.rda.go.kr/openApi/service.do) |
 
 ## 4. 아키텍처
@@ -36,11 +37,11 @@
 │              │     │  (Local/Claude/  │
 │  · 채팅 엔드포인트│     │   OpenAI)       │
 │  · Tool 실행기 │     └─────────────────┘
-│  · RAG 검색기  │
-│  · 인증/세션   │
-└──┬──┬────┬───┘
-   │  │    │
-   ▼  ▼    ▼
+│  · RAG 검색기  │            │
+│  · 인증/세션   │            │ (트레이싱)
+└──┬──┬────┬───┘            ▼
+   │  │    │        ┌──────────────┐
+   ▼  ▼    ▼        │  Langfuse    │
 ┌────┐┌────────┐┌──────────────────┐
 │ DB ││Vector  ││농진청 API         │
 │    ││Store   ││                  │
@@ -51,6 +52,15 @@
   · 병해충 방제 가이드
   · 매장 메모/노하우
 ```
+
+### Langfuse 추적 대상
+
+| 항목 | 설명 |
+|------|------|
+| 대화별 트레이스 | 사용자 메시지 → Tool 호출 → LLM 응답 전체 흐름 |
+| Tool 실행 시간 | 농진청 API, DB 쿼리, 벡터 검색 각각의 지연 시간 |
+| 토큰 사용량/비용 | LLM 호출당 input/output 토큰 수 |
+| 에러 로깅 | Tool 실패, LLM 타임아웃 등 |
 
 ### 데이터 흐름
 
@@ -250,6 +260,8 @@ web/src/app/
 ### Phase 2 — AI 채팅 코어
 - api: LLM provider 추상화 + 채팅 엔드포인트 (스트리밍)
 - api: 농진청 API Tool (search_pesticide, get_pesticide_detail)
+- api: Langfuse 연동 (트레이싱, 토큰/비용 추적)
+- docker-compose: Langfuse 컨테이너 추가
 - web: 채팅 UI (대화 목록, 메시지 표시, 스트리밍, 입력)
 
 ### Phase 3 — 데이터 연동
