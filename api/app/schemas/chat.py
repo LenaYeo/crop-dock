@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ConversationCreate(BaseModel):
@@ -16,7 +16,7 @@ class ConversationResponse(BaseModel):
 
 
 class MessageRequest(BaseModel):
-    content: str
+    content: str = Field(..., max_length=10000)
 
 
 class MessageResponse(BaseModel):
