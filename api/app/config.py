@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     langfuse_secret_key: str = ""
     langfuse_host: str = "http://localhost:3001"
 
+    # 농진청 API
+    rda_api_key: str = ""
+    rda_api_url: str = "https://psis.rda.go.kr/openApi/service.do"
+
     model_config = {"env_file": ".env"}
 
 
