@@ -22,5 +22,17 @@ services:
     volumes:
       - ./api:/app
 
+  langfuse:
+    image: langfuse/langfuse:2
+    ports:
+      - "3001:3000"
+    environment:
+      DATABASE_URL: postgresql://crop:crop@db:5432/cropdb
+      NEXTAUTH_SECRET: langfuse-secret
+      NEXTAUTH_URL: http://localhost:3001
+      SALT: langfuse-salt
+    depends_on:
+      - db
+
 volumes:
   pgdata:
