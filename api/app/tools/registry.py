@@ -119,7 +119,9 @@ async def execute_tool(name: str, arguments: dict, store_id: int | None = None) 
     if func is None:
         return json.dumps({"error": f"알 수 없는 Tool: {name}"}, ensure_ascii=False)
     try:
-        if name in _STORE_TOOLS and store_id is not None:
+        if name in _STORE_TOOLS:
+            if store_id is None:
+                return json.dumps({"error": "매장 인증이 필요합니다."}, ensure_ascii=False)
             result = await func(store_id=store_id, **arguments)
         else:
             result = await func(**arguments)
