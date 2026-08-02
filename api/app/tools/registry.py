@@ -1,6 +1,7 @@
 import json
 
 from app.tools.pesticide import get_pesticide_detail, search_pesticide
+from app.tools.store_data import get_customer_sales, get_inventory, get_sales_summary, search_customer
 
 TOOL_DEFINITIONS: list[dict] = [
     {
@@ -35,21 +36,95 @@ TOOL_DEFINITIONS: list[dict] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_customer",
+            "description": "매장 고객을 이름 또는 연락처로 검색합니다.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "description": "고객 이름 (부분 일치)"},
+                    "mobile": {"type": "string", "description": "연락처 (부분 일치)"},
+                },
+                "required": [],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_customer_sales",
+            "description": "특정 고객의 구매 이력과 외상 현황을 조회합니다. search_customer 결과의 customer_code를 사용합니다.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "customer_code": {"type": "string", "description": "고객 코드 (search_customer 결과에서 획득)"},
+                    "start_date": {"type": "string", "description": "조회 시작일 (YYYY-MM-DD, 선택)"},
+                    "end_date": {"type": "string", "description": "조회 종료일 (YYYY-MM-DD, 선택)"},
+                },
+                "required": ["customer_code"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_sales_summary",
+            "description": "기간별 매출 요약을 조회합니다. 일별(day) 또는 월별(month)로 그룹화할 수 있습니다.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "start_date": {"type": "string", "description": "조회 시작일 (YYYY-MM-DD)"},
+                    "end_date": {"type": "string", "description": "조회 종료일 (YYYY-MM-DD)"},
+                    "group_by": {"type": "string", "enum": ["day", "month"], "description": "그룹화 단위 (기본: day)"},
+                },
+                "required": ["start_date", "end_date"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_inventory",
+            "description": "매장 재고 현황을 조회합니다. 재고 부족(5개 이하) 품목을 경고 표시합니다.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "product_name": {"type": "string", "description": "품목명 (부분 일치, 선택)"},
+                    "category": {"type": "string", "description": "분류 (살균제, 살충제, 제초제 등, 선택)"},
+                },
+                "required": [],
+            },
+        },
+    },
 ]
+
+# store_id가 필요한 Tool 목록
+_STORE_TOOLS = {"search_customer", "get_customer_sales", "get_sales_summary", "get_inventory"}
 
 _TOOL_MAP = {
     "search_pesticide": search_pesticide,
     "get_pesticide_detail": get_pesticide_detail,
+    "search_customer": search_customer,
+    "get_customer_sales": get_customer_sales,
+    "get_sales_summary": get_sales_summary,
+    "get_inventory": get_inventory,
 }
 
 
-async def execute_tool(name: str, arguments: dict) -> str:
+async def execute_tool(name: str, arguments: dict, store_id: int | None = None) -> str:
     """Tool 이름과 인자를 받아 실행하고, 결과를 JSON 문자열로 반환."""
     func = _TOOL_MAP.get(name)
     if func is None:
         return json.dumps({"error": f"알 수 없는 Tool: {name}"}, ensure_ascii=False)
     try:
-        result = await func(**arguments)
+        if name in _STORE_TOOLS:
+            if store_id is None:
+                return json.dumps({"error": "매장 인증이 필요합니다."}, ensure_ascii=False)
+            result = await func(store_id=store_id, **arguments)
+        else:
+            result = await func(**arguments)
         return json.dumps(result, ensure_ascii=False, default=str)
     except Exception as e:
         return json.dumps({"error": str(e)}, ensure_ascii=False)

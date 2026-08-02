@@ -94,7 +94,7 @@ def test_parse_detail_error_response():
 
 
 def test_tool_definitions_structure():
-    assert len(TOOL_DEFINITIONS) == 2
+    assert len(TOOL_DEFINITIONS) == 6
     names = [t["function"]["name"] for t in TOOL_DEFINITIONS]
     assert "search_pesticide" in names
     assert "get_pesticide_detail" in names
