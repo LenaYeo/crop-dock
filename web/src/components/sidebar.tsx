@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageSquare, LayoutDashboard, Users, Package, Receipt, Settings } from "lucide-react";
+import { MessageSquare, StickyNote, LayoutDashboard, Users, Package, Receipt, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const navItems = [
   { href: "/chat", label: "AI 채팅", icon: MessageSquare, enabled: true },
+  { href: "/memos", label: "매장 메모", icon: StickyNote, enabled: true },
   { href: "/dashboard", label: "대시보드", icon: LayoutDashboard, enabled: false },
   { href: "/customers", label: "고객 관리", icon: Users, enabled: false },
   { href: "/inventory", label: "재고 관리", icon: Package, enabled: false },

@@ -1,5 +1,6 @@
 import json
 
+from app.tools.knowledge import search_knowledge
 from app.tools.pesticide import get_pesticide_detail, search_pesticide
 from app.tools.store_data import get_customer_sales, get_inventory, get_sales_summary, search_customer
 
@@ -98,10 +99,29 @@ TOOL_DEFINITIONS: list[dict] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_knowledge",
+            "description": "농약관리법, PLS 규정, 병해충 방제 가이드, 매장 메모 등 지식 베이스를 검색합니다. 자연어 질문으로 관련 문서를 찾습니다.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "검색할 자연어 질문 (예: 벼 도열병 방제 방법)"},
+                    "doc_type": {
+                        "type": "string",
+                        "enum": ["regulation", "guide", "memo"],
+                        "description": "문서 유형 필터 (선택. regulation=법규, guide=방제가이드, memo=매장메모)",
+                    },
+                },
+                "required": ["query"],
+            },
+        },
+    },
 ]
 
 # store_id가 필요한 Tool 목록
-_STORE_TOOLS = {"search_customer", "get_customer_sales", "get_sales_summary", "get_inventory"}
+_STORE_TOOLS = {"search_customer", "get_customer_sales", "get_sales_summary", "get_inventory", "search_knowledge"}
 
 _TOOL_MAP = {
     "search_pesticide": search_pesticide,
@@ -110,6 +130,7 @@ _TOOL_MAP = {
     "get_customer_sales": get_customer_sales,
     "get_sales_summary": get_sales_summary,
     "get_inventory": get_inventory,
+    "search_knowledge": search_knowledge,
 }
 
 

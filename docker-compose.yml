@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: crop
       POSTGRES_PASSWORD: crop
@@ -9,6 +9,7 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./db/init-pgvector.sh:/docker-entrypoint-initdb.d/00-init-pgvector.sh
       - ./db/init-langfuse-db.sh:/docker-entrypoint-initdb.d/init-langfuse-db.sh
 
   api:
