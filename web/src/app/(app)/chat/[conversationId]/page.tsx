@@ -3,7 +3,14 @@
 import { useEffect, useRef, useState, use } from "react";
 import { ChatMessage } from "@/components/chat-message";
 import { ChatInput } from "@/components/chat-input";
+import { ToolResultCard } from "@/components/tool-result-card";
 import { type ChatMessage as ChatMessageType, getMessages, sendMessageSSE } from "@/lib/chat";
+
+interface ToolResult {
+  id: number;
+  toolName: string;
+  result: unknown;
+}
 
 export default function ChatConversationPage({ params }: { params: Promise<{ conversationId: string }> }) {
   const { conversationId } = use(params);
@@ -12,6 +19,7 @@ export default function ChatConversationPage({ params }: { params: Promise<{ con
   const [messages, setMessages] = useState<ChatMessageType[]>([]);
   const [streamingContent, setStreamingContent] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
+  const [toolResults, setToolResults] = useState<ToolResult[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -20,7 +28,7 @@ export default function ChatConversationPage({ params }: { params: Promise<{ con
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, streamingContent]);
+  }, [messages, streamingContent, toolResults]);
 
   async function handleSend(content: string) {
     const userMsg: ChatMessageType = {
@@ -32,6 +40,7 @@ export default function ChatConversationPage({ params }: { params: Promise<{ con
     setMessages((prev) => [...prev, userMsg]);
     setIsStreaming(true);
     setStreamingContent("");
+    setToolResults([]);
 
     try {
       await sendMessageSSE(
@@ -40,8 +49,12 @@ export default function ChatConversationPage({ params }: { params: Promise<{ con
         (chunk) => {
           setStreamingContent((prev) => prev + chunk);
         },
-        undefined,
-        undefined,
+        (_name, _args) => {
+          // tool_call 이벤트: UI에서는 결과를 기다림
+        },
+        (name, result) => {
+          setToolResults((prev) => [...prev, { id: Date.now(), toolName: name, result }]);
+        },
         () => {
           setStreamingContent((prev) => {
             if (prev) {
@@ -55,12 +68,14 @@ export default function ChatConversationPage({ params }: { params: Promise<{ con
             }
             return "";
           });
+          setToolResults([]);
           setIsStreaming(false);
         },
       );
     } catch {
       setIsStreaming(false);
       setStreamingContent("");
+      setToolResults([]);
     }
   }
 
@@ -72,6 +87,9 @@ export default function ChatConversationPage({ params }: { params: Promise<{ con
           .map((msg) => (
             <ChatMessage key={msg.id} role={msg.role as "user" | "assistant"} content={msg.content} />
           ))}
+        {toolResults.map((tr) => (
+          <ToolResultCard key={tr.id} toolName={tr.toolName} result={tr.result} />
+        ))}
         {streamingContent && <ChatMessage role="assistant" content={streamingContent} />}
         <div ref={bottomRef} />
       </div>
