@@ -23,6 +23,12 @@ class Settings(BaseSettings):
     rda_api_key: str = ""
     rda_api_url: str = "https://psis.rda.go.kr/openApi/service.do"
 
+    # Embedding
+    embedding_model: str = "text-embedding-3-small"
+    embedding_dimensions: int = 1536
+    rag_top_k: int = 5
+    rag_similarity_threshold: float = 0.3
+
     model_config = {"env_file": ".env"}
 
 
