@@ -6,7 +6,7 @@ from app.database import get_db
 from app.models.document import Document
 from app.models.user import User
 from app.schemas.memo import MemoCreate, MemoResponse
-from app.services.auth import get_current_user
+from app.routers.auth import get_current_user
 from app.services.ingest import ingest_document
 
 router = APIRouter(prefix="/memos", tags=["memos"])

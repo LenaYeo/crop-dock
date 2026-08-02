@@ -121,7 +121,7 @@ TOOL_DEFINITIONS: list[dict] = [
 ]
 
 # store_id가 필요한 Tool 목록
-_STORE_TOOLS = {"search_customer", "get_customer_sales", "get_sales_summary", "get_inventory"}
+_STORE_TOOLS = {"search_customer", "get_customer_sales", "get_sales_summary", "get_inventory", "search_knowledge"}
 
 _TOOL_MAP = {
     "search_pesticide": search_pesticide,

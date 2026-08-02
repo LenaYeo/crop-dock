@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from app.config import settings
 from app.database import async_session
@@ -10,6 +10,7 @@ async def search_knowledge(
     query: str,
     doc_type: str | None = None,
     top_k: int | None = None,
+    store_id: int | None = None,
 ) -> list[dict]:
     """벡터 유사도 검색으로 관련 문서 청크를 반환."""
     k = top_k or settings.rag_top_k
@@ -32,6 +33,8 @@ async def search_knowledge(
         )
         if doc_type:
             stmt = stmt.where(Document.doc_type == doc_type)
+        if store_id is not None:
+            stmt = stmt.where(or_(Document.doc_type != "memo", Document.store_id == store_id))
         stmt = stmt.order_by(distance_expr).limit(k)
 
         result = await db.execute(stmt)

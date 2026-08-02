@@ -44,7 +44,7 @@ async def test_search_knowledge_calls_embedding():
         mock_session_cm.__aexit__ = AsyncMock(return_value=None)
         
         with patch("app.tools.knowledge.async_session", return_value=mock_session_cm):
-            result_str = await execute_tool("search_knowledge", {"query": "PLS 규정이란?"})
+            result_str = await execute_tool("search_knowledge", {"query": "PLS 규정이란?"}, store_id=1)
             result = json.loads(result_str)
             assert isinstance(result, list)
             assert len(result) == 1
