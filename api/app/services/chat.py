@@ -130,7 +130,7 @@ async def handle_chat_message(db: AsyncSession, conversation_id: int, user: User
 
             yield f"event: tool_call\ndata: {json.dumps({'name': func_name, 'arguments': arguments}, ensure_ascii=False)}\n\n"
 
-            result_str = await execute_tool(func_name, arguments)
+            result_str = await execute_tool(func_name, arguments, store_id=user.store_id)
 
             yield f"event: tool_result\ndata: {json.dumps({'name': func_name, 'result': json.loads(result_str)}, ensure_ascii=False)}\n\n"
 
