@@ -11,6 +11,11 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./db/init-pgvector.sh:/docker-entrypoint-initdb.d/00-init-pgvector.sh
       - ./db/init-langfuse-db.sh:/docker-entrypoint-initdb.d/init-langfuse-db.sh
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crop -d cropdb"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
 
   api:
     build: ./api
@@ -19,8 +24,16 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://crop:crop@db:5432/cropdb
       JWT_SECRET: dev-secret-key
+      LLM_BASE_URL: http://host.docker.internal:11434/v1
+      LLM_API_KEY: ollama
+      LLM_MODEL: qwen2.5:3b
+      LANGFUSE_PUBLIC_KEY: pk-lf-fa7672f0-b9ae-4117-9d81-83602fa8c1e3
+      LANGFUSE_SECRET_KEY: sk-lf-5af9d3f8-c0b8-4541-a00f-c158c47499f3
+      LANGFUSE_HOST: http://langfuse:3000
+      RDA_API_KEY: 20260806UP0WLT86374CGQRA5RMBW
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     volumes:
       - ./api:/app
 
@@ -34,7 +47,8 @@ services:
       NEXTAUTH_URL: http://localhost:3001
       SALT: langfuse-salt
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata:

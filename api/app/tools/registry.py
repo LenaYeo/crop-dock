@@ -1,7 +1,13 @@
 import json
 
 from app.tools.knowledge import search_knowledge
-from app.tools.pesticide import get_pesticide_detail, search_pesticide
+from app.tools.pesticide import (
+    get_pesticide_detail,
+    search_analysis_method,
+    search_cancelled_pesticide,
+    search_pesticide,
+    search_research_agency,
+)
 from app.tools.store_data import get_customer_sales, get_inventory, get_sales_summary, search_customer
 
 TOOL_DEFINITIONS: list[dict] = [
@@ -9,14 +15,17 @@ TOOL_DEFINITIONS: list[dict] = [
         "type": "function",
         "function": {
             "name": "search_pesticide",
-            "description": "농진청 등록 농약 목록을 조건(작물명, 병해충명, 품목명, 회사명)으로 검색합니다. 모든 파라미터는 선택입니다.",
+            "description": "농진청 등록 농약 목록을 조건(작물명, 병해충명, 품목명, 상표명, 회사명, 용도)으로 검색합니다. 모든 파라미터는 선택입니다.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "cropName": {"type": "string", "description": "작물명 (예: 벼, 사과, 고추)"},
                     "diseaseWeedName": {"type": "string", "description": "적용 병해충명 (예: 도열병, 탄저병)"},
                     "pestiKorName": {"type": "string", "description": "농약 품목명 (예: 메프로닐)"},
+                    "pestiBrandName": {"type": "string", "description": "농약 상표명"},
                     "compName": {"type": "string", "description": "제조/수입 회사명"},
+                    "useName": {"type": "string", "description": "용도 (예: 살균제, 살충제, 제초제)"},
+                    "similarFlag": {"type": "string", "enum": ["Y", "N"], "description": "병해충 유사도 검색 여부 (Y: 유사 병해충 포함)"},
                 },
                 "required": [],
             },
@@ -102,6 +111,52 @@ TOOL_DEFINITIONS: list[dict] = [
     {
         "type": "function",
         "function": {
+            "name": "search_cancelled_pesticide",
+            "description": "등록취소된 농약 목록을 검색합니다. 고객이 가져온 농약이 등록취소 되었는지 확인할 때 사용합니다.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "pestiKorName": {"type": "string", "description": "농약 품목명"},
+                    "pestiBrandName": {"type": "string", "description": "농약 상표명"},
+                    "compName": {"type": "string", "description": "제조/수입 회사명"},
+                },
+                "required": [],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_research_agency",
+            "description": "농약 시험연구기관 지정현황을 검색합니다.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cprNm": {"type": "string", "description": "기관명"},
+                    "appnReaImD": {"type": "string", "description": "지정분야"},
+                },
+                "required": [],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_analysis_method",
+            "description": "농약 공정분석법을 검색합니다. 농약 성분의 분석 방법을 확인할 때 사용합니다.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "gnrlNmKor": {"type": "string", "description": "일반명(한글)"},
+                    "gnrlNmEng": {"type": "string", "description": "일반명(영문)"},
+                },
+                "required": [],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "search_knowledge",
             "description": "농약관리법, PLS 규정, 병해충 방제 가이드, 매장 메모 등 지식 베이스를 검색합니다. 자연어 질문으로 관련 문서를 찾습니다.",
             "parameters": {
@@ -126,6 +181,9 @@ _STORE_TOOLS = {"search_customer", "get_customer_sales", "get_sales_summary", "g
 _TOOL_MAP = {
     "search_pesticide": search_pesticide,
     "get_pesticide_detail": get_pesticide_detail,
+    "search_cancelled_pesticide": search_cancelled_pesticide,
+    "search_research_agency": search_research_agency,
+    "search_analysis_method": search_analysis_method,
     "search_customer": search_customer,
     "get_customer_sales": get_customer_sales,
     "get_sales_summary": get_sales_summary,

@@ -21,7 +21,6 @@ class Settings(BaseSettings):
 
     # 농진청 API
     rda_api_key: str = ""
-    rda_api_url: str = "https://psis.rda.go.kr/openApi/service.do"
 
     # Embedding
     embedding_model: str = "text-embedding-3-small"
