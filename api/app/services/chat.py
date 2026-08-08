@@ -1,5 +1,6 @@
 import json
 
+from sse_starlette.sse import ServerSentEvent
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -99,13 +100,22 @@ async def handle_chat_message(db: AsyncSession, conversation_id: int, user: User
     session_id = str(conversation_id)
     user_id_str = str(user.id)
 
+    # Langfuse: 대화 턴 전체를 하나의 trace로
+    trace = None
+    if llm_client.langfuse:
+        trace = llm_client.langfuse.trace(
+            name="chat-turn",
+            user_id=user_id_str,
+            session_id=session_id,
+            input=user_content,
+        )
+
     # 3. Tool 호출 루프 (동기 chat)
     for _ in range(MAX_TOOL_ROUNDS):
         response = await llm_client.chat(
             messages=llm_messages,
             tools=TOOL_DEFINITIONS,
-            user_id=user_id_str,
-            session_id=session_id,
+            trace=trace,
         )
 
         tool_calls = response.get("tool_calls")
@@ -128,11 +138,15 @@ async def handle_chat_message(db: AsyncSession, conversation_id: int, user: User
             func_name = tc["function"]["name"]
             arguments = json.loads(tc["function"]["arguments"]) if isinstance(tc["function"]["arguments"], str) else tc["function"]["arguments"]
 
-            yield f"event: tool_call\ndata: {json.dumps({'name': func_name, 'arguments': arguments}, ensure_ascii=False)}\n\n"
+            yield ServerSentEvent(data=json.dumps({'name': func_name, 'arguments': arguments}, ensure_ascii=False), event="tool_call")
 
+            # Langfuse: tool 실행 span
+            tool_span = trace.span(name=f"tool:{func_name}", input=arguments) if trace else None
             result_str = await execute_tool(func_name, arguments, store_id=user.store_id)
+            if tool_span:
+                tool_span.end(output=json.loads(result_str))
 
-            yield f"event: tool_result\ndata: {json.dumps({'name': func_name, 'result': json.loads(result_str)}, ensure_ascii=False)}\n\n"
+            yield ServerSentEvent(data=json.dumps({'name': func_name, 'result': json.loads(result_str)}, ensure_ascii=False), event="tool_result")
 
             tool_msg = Message(
                 conversation_id=conversation_id,
@@ -151,15 +165,19 @@ async def handle_chat_message(db: AsyncSession, conversation_id: int, user: User
     collected = ""
     async for chunk in llm_client.chat_stream(
         messages=llm_messages,
-        user_id=user_id_str,
-        session_id=session_id,
+        trace=trace,
     ):
         collected += chunk
-        yield f"data: {json.dumps({'content': chunk}, ensure_ascii=False)}\n\n"
+        yield ServerSentEvent(data=json.dumps({'content': chunk}, ensure_ascii=False))
 
     # 5. assistant 메시지 저장
     assistant_msg = Message(conversation_id=conversation_id, role="assistant", content=collected)
     db.add(assistant_msg)
     await db.commit()
 
-    yield "event: done\ndata: {}\n\n"
+    if trace:
+        trace.update(output=collected)
+    if llm_client.langfuse:
+        llm_client.langfuse.flush()
+
+    yield ServerSentEvent(data="{}", event="done")
