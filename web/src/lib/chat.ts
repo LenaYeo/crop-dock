@@ -7,7 +7,7 @@ export interface Conversation {
 }
 
 export interface ChatMessage {
-  id: number;
+  id: number | string;
   role: "user" | "assistant" | "tool";
   content: string | null;
   tool_calls?: Record<string, unknown> | null;
@@ -28,6 +28,14 @@ export async function listConversations(): Promise<Conversation[]> {
 
 export async function getMessages(conversationId: number): Promise<ChatMessage[]> {
   return apiFetch<ChatMessage[]>(`/chat/conversations/${conversationId}/messages`);
+}
+
+export async function deleteConversation(conversationId: number): Promise<void> {
+  return apiFetch(`/chat/conversations/${conversationId}`, { method: "DELETE" });
+}
+
+export async function deleteMessage(conversationId: number, messageId: number): Promise<void> {
+  return apiFetch(`/chat/conversations/${conversationId}/messages/${messageId}`, { method: "DELETE" });
 }
 
 export async function sendMessageSSE(
@@ -59,6 +67,8 @@ export async function sendMessageSSE(
 
   const decoder = new TextDecoder();
   let buffer = "";
+  let currentEvent = "message";
+  let doneReceived = false;
 
   while (true) {
     const { done, value } = await reader.read();
@@ -68,7 +78,6 @@ export async function sendMessageSSE(
     const lines = buffer.split("\n");
     buffer = lines.pop() ?? "";
 
-    let currentEvent = "message";
     for (const line of lines) {
       if (line.startsWith("event: ")) {
         currentEvent = line.slice(7).trim();
@@ -81,6 +90,7 @@ export async function sendMessageSSE(
           } else if (currentEvent === "tool_result" && onToolResult) {
             onToolResult(parsed.name, parsed.result);
           } else if (currentEvent === "done") {
+            doneReceived = true;
             onDone?.();
           } else if (parsed.content) {
             onChunk(parsed.content);
@@ -92,5 +102,5 @@ export async function sendMessageSSE(
       }
     }
   }
-  onDone?.();
+  if (!doneReceived) onDone?.();
 }

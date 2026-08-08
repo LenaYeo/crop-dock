@@ -23,7 +23,7 @@ class MessageResponse(BaseModel):
     id: int
     role: str
     content: str | None
-    tool_calls: dict | None = None
+    tool_calls: list | dict | None = None
     tool_call_id: str | None = None
     created_at: datetime
 

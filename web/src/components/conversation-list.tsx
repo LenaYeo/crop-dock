@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Plus, MessageSquare } from "lucide-react";
-import { type Conversation, createConversation, listConversations } from "@/lib/chat";
+import { Plus, MessageSquare, Trash2 } from "lucide-react";
+import { type Conversation, createConversation, deleteConversation, listConversations } from "@/lib/chat";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
@@ -36,17 +36,29 @@ export function ConversationList() {
         {conversations.map((conv) => {
           const active = pathname === `/chat/${conv.id}`;
           return (
-            <Link
+            <div
               key={conv.id}
-              href={`/chat/${conv.id}`}
               className={cn(
-                "flex items-center gap-2 px-3 py-2 text-sm transition-colors",
+                "group flex items-center gap-2 px-3 py-2 text-sm transition-colors",
                 active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
               )}
             >
-              <MessageSquare className="size-3.5 shrink-0" />
-              <span className="truncate">{conv.title ?? "새 대화"}</span>
-            </Link>
+              <Link href={`/chat/${conv.id}`} className="flex min-w-0 flex-1 items-center gap-2">
+                <MessageSquare className="size-3.5 shrink-0" />
+                <span className="truncate">{conv.title ?? "새 대화"}</span>
+              </Link>
+              <button
+                onClick={async (e) => {
+                  e.stopPropagation();
+                  await deleteConversation(conv.id);
+                  setConversations((prev) => prev.filter((c) => c.id !== conv.id));
+                  if (active) router.push("/chat");
+                }}
+                className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+              >
+                <Trash2 className="size-3.5" />
+              </button>
+            </div>
           );
         })}
         {conversations.length === 0 && (

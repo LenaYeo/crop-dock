@@ -16,4 +16,4 @@ class Conversation(Base):
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
     user: Mapped["User"] = relationship()  # noqa: F821
-    messages: Mapped[list["Message"]] = relationship(back_populates="conversation", order_by="Message.created_at")  # noqa: F821
+    messages: Mapped[list["Message"]] = relationship(back_populates="conversation", order_by="Message.created_at", cascade="all, delete-orphan")  # noqa: F821
