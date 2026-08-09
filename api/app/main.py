@@ -6,6 +6,7 @@ from app.routers.chat import router as chat_router
 from app.routers.customers import router as customers_router
 from app.routers.inventory import router as inventory_router
 from app.routers.memos import router as memos_router
+from app.routers.sales import router as sales_router
 
 app = FastAPI(title="Crop-Dock API")
 
@@ -22,6 +23,7 @@ app.include_router(chat_router)
 app.include_router(customers_router)
 app.include_router(inventory_router)
 app.include_router(memos_router)
+app.include_router(sales_router)
 
 
 @app.get("/health")
