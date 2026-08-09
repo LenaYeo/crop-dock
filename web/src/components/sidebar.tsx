@@ -12,7 +12,7 @@ const navItems = [
   { href: "/memos", label: "매장 메모", icon: StickyNote, enabled: true },
   { href: "/dashboard", label: "대시보드", icon: LayoutDashboard, enabled: false },
   { href: "/customers", label: "고객 관리", icon: Users, enabled: true },
-  { href: "/inventory", label: "재고 관리", icon: Package, enabled: false },
+  { href: "/inventory", label: "재고 관리", icon: Package, enabled: true },
   { href: "/sales", label: "매출장", icon: Receipt, enabled: false },
 ];
 
