@@ -2,9 +2,9 @@ services:
   db:
     image: pgvector/pgvector:pg16
     environment:
-      POSTGRES_USER: crop
-      POSTGRES_PASSWORD: crop
-      POSTGRES_DB: cropdb
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - "5432:5432"
     volumes:
@@ -12,7 +12,7 @@ services:
       - ./db/init-pgvector.sh:/docker-entrypoint-initdb.d/00-init-pgvector.sh
       - ./db/init-langfuse-db.sh:/docker-entrypoint-initdb.d/init-langfuse-db.sh
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U crop -d cropdb"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 3s
       timeout: 3s
       retries: 10
@@ -22,15 +22,15 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql+asyncpg://crop:crop@db:5432/cropdb
-      JWT_SECRET: dev-secret-key
-      LLM_BASE_URL: http://host.docker.internal:11434/v1
-      LLM_API_KEY: ollama
-      LLM_MODEL: qwen2.5:3b
-      LANGFUSE_PUBLIC_KEY: pk-lf-fa7672f0-b9ae-4117-9d81-83602fa8c1e3
-      LANGFUSE_SECRET_KEY: sk-lf-5af9d3f8-c0b8-4541-a00f-c158c47499f3
-      LANGFUSE_HOST: http://langfuse:3000
-      RDA_API_KEY: 20260806UP0WLT86374CGQRA5RMBW
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      LLM_BASE_URL: ${LLM_BASE_URL}
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_MODEL: ${LLM_MODEL}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
+      LANGFUSE_HOST: ${LANGFUSE_HOST}
+      RDA_API_KEY: ${RDA_API_KEY}
     depends_on:
       db:
         condition: service_healthy
@@ -42,10 +42,10 @@ services:
     ports:
       - "3001:3000"
     environment:
-      DATABASE_URL: postgresql://crop:crop@db:5432/langfusedb
-      NEXTAUTH_SECRET: langfuse-secret
-      NEXTAUTH_URL: http://localhost:3001
-      SALT: langfuse-salt
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/langfusedb
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      NEXTAUTH_URL: ${NEXTAUTH_URL}
+      SALT: ${LANGFUSE_SALT}
     depends_on:
       db:
         condition: service_healthy
