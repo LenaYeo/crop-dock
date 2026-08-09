@@ -10,10 +10,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 const navItems = [
   { href: "/chat", label: "AI 채팅", icon: MessageSquare, enabled: true },
   { href: "/memos", label: "매장 메모", icon: StickyNote, enabled: true },
-  { href: "/dashboard", label: "대시보드", icon: LayoutDashboard, enabled: false },
-  { href: "/customers", label: "고객 관리", icon: Users, enabled: false },
-  { href: "/inventory", label: "재고 관리", icon: Package, enabled: false },
-  { href: "/sales", label: "매출장", icon: Receipt, enabled: false },
+  { href: "/dashboard", label: "대시보드", icon: LayoutDashboard, enabled: true },
+  { href: "/customers", label: "고객 관리", icon: Users, enabled: true },
+  { href: "/inventory", label: "재고 관리", icon: Package, enabled: true },
+  { href: "/sales", label: "매출장", icon: Receipt, enabled: true },
 ];
 
 const bottomItems = [

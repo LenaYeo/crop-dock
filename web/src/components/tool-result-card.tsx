@@ -34,6 +34,23 @@ export function ToolResultCard({ toolName, result }: ToolResultCardProps) {
   if (toolName === "search_pesticide") {
     return <PesticideListCard data={result as Record<string, unknown>[]} />;
   }
+  if (toolName === "get_pesticide_detail") {
+    return <PesticideDetailCard data={result as Record<string, unknown>} />;
+  }
+  if (toolName === "search_cancelled_pesticide") {
+    return <CancelledPesticideCard data={result as Record<string, unknown>[]} />;
+  }
+  if (toolName === "search_research_agency") {
+    return <ResearchAgencyCard data={result as Record<string, unknown>[]} />;
+  }
+  if (toolName === "search_analysis_method") {
+    return <AnalysisMethodCard data={result as Record<string, unknown>[]} />;
+  }
+
+  // 기본: 배열이면 자동 테이블
+  if (Array.isArray(result) && result.length > 0 && typeof result[0] === "object") {
+    return <AutoTableCard toolName={toolName} data={result as Record<string, unknown>[]} />;
+  }
 
   // 기본: JSON 표시
   return (
@@ -161,6 +178,149 @@ function InventoryCard({ data }: { data: Record<string, unknown>[] }) {
           })}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function PesticideDetailCard({ data }: { data: Record<string, unknown> }) {
+  const fields = [
+    ["품목명", data.pestiKorName],
+    ["상표명", data.pestiBrandName],
+    ["회사명", data.compName],
+    ["주성분", data.pestiEngName],
+    ["함량", data.regCpntQnty],
+    ["독성", data.toxicName],
+    ["어독성", data.fishToxicGubun],
+    ["작물", data.cropName],
+    ["병해충", data.diseaseWeedName],
+    ["사용적기", data.pestiUse],
+    ["희석배수", data.dilutUnit],
+    ["안전사용기준(수확전)", data.useSuittime],
+    ["안전사용기준(횟수)", data.useNum],
+  ].filter(([, v]) => v);
+
+  return (
+    <div className="rounded-lg border bg-muted/30 px-4 py-3">
+      <p className="mb-2 text-xs font-medium text-muted-foreground">농약 상세정보</p>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        {fields.map(([label, value]) => (
+          <div key={String(label)} className="contents">
+            <dt className="text-muted-foreground">{String(label)}</dt>
+            <dd className="font-medium">{String(value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function CancelledPesticideCard({ data }: { data: Record<string, unknown>[] }) {
+  return (
+    <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3">
+      <p className="mb-2 text-xs font-medium text-destructive">등록취소 농약</p>
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b text-left text-xs text-muted-foreground">
+            <th className="pb-1 pr-4">품목명</th>
+            <th className="pb-1 pr-4">상표명</th>
+            <th className="pb-1 pr-4">회사명</th>
+            <th className="pb-1">취소일</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((r, i) => (
+            <tr key={i} className="border-b last:border-0">
+              <td className="py-1 pr-4 font-medium">{String(r.pestiKorName || "")}</td>
+              <td className="py-1 pr-4">{String(r.pestiBrandName || "")}</td>
+              <td className="py-1 pr-4">{String(r.compName || "")}</td>
+              <td className="py-1">{String(r.prdlstAblDe || "")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ResearchAgencyCard({ data }: { data: Record<string, unknown>[] }) {
+  return (
+    <div className="rounded-lg border bg-muted/30 px-4 py-3">
+      <p className="mb-2 text-xs font-medium text-muted-foreground">시험연구기관</p>
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b text-left text-xs text-muted-foreground">
+            <th className="pb-1 pr-4">기관명</th>
+            <th className="pb-1 pr-4">지정분야</th>
+            <th className="pb-1 pr-4">대표자</th>
+            <th className="pb-1">소재지</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((r, i) => (
+            <tr key={i} className="border-b last:border-0">
+              <td className="py-1 pr-4 font-medium">{String(r.cprNm || "")}</td>
+              <td className="py-1 pr-4">{String(r.appnRealmD || r.appnReaImD || "")}</td>
+              <td className="py-1 pr-4">{String(r.ceoNam || "")}</td>
+              <td className="py-1">{String(r.cprAdresDisplay || "")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function AnalysisMethodCard({ data }: { data: Record<string, unknown>[] }) {
+  return (
+    <div className="rounded-lg border bg-muted/30 px-4 py-3">
+      <p className="mb-2 text-xs font-medium text-muted-foreground">공정분석법</p>
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b text-left text-xs text-muted-foreground">
+            <th className="pb-1 pr-4">일반명(한글)</th>
+            <th className="pb-1 pr-4">일반명(영문)</th>
+            <th className="pb-1">파일명</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((r, i) => (
+            <tr key={i} className="border-b last:border-0">
+              <td className="py-1 pr-4 font-medium">{String(r.gnrlNmKor || "")}</td>
+              <td className="py-1 pr-4">{String(r.gnrlNmEng || "")}</td>
+              <td className="py-1">{String(r.amndFilNm || r.procsAnalsFilInfn || "")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function AutoTableCard({ toolName, data }: { toolName: string; data: Record<string, unknown>[] }) {
+  const keys = Object.keys(data[0]);
+  return (
+    <div className="rounded-lg border bg-muted/30 px-4 py-3">
+      <p className="mb-2 text-xs font-medium text-muted-foreground">{toolName}</p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b text-left text-xs text-muted-foreground">
+              {keys.map((k) => (
+                <th key={k} className="pb-1 pr-4">{k}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((r, i) => (
+              <tr key={i} className="border-b last:border-0">
+                {keys.map((k) => (
+                  <td key={k} className="py-1 pr-4">{String(r[k] ?? "")}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
